@@ -40,6 +40,8 @@ jobs:
       GOOGLE_REFRESH_TOKEN_CAMPOFORT: ${{ secrets.GOOGLE_REFRESH_TOKEN_CAMPOFORT }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 60
 
       - uses: actions/setup-python@v5
         with:
@@ -56,7 +58,7 @@ jobs:
         # Vale para o schedule e para o cron-job.org (que pode disparar 2x); testes usam forcar=true.
         if: ${{ !inputs.forcar }}
         run: |
-          git fetch -q origin main
+          git fetch -q --deepen=60 origin main
           if git log origin/main --since="$(date +%F) 00:00" --format=%s | grep -qx "resumo matinal $(date +%F)"; then
             echo "Resumo de hoje já enviado — encerrando sem duplicar."
             echo "enviado=1" >> "$GITHUB_OUTPUT"
